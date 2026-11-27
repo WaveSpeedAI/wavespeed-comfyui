@@ -114,7 +114,7 @@
         "media_data": [
           {
             "type": "video",
-            "url": "https://d2p7pge43lyniu.cloudfront.net/output/cd2f462d-cdc9-42b7-8693-fd84b0406a80-u2_4be7463e-7293-4456-9f06-df24274a55fa.mp4"
+            "url": "https://raw.githubusercontent.com/WaveSpeedAI/wavespeed-comfyui/afdf9ff3a73ef972c7d0f82ed5f8d55258cff30d/examples/case5-video-to-video/case5.mp4"
           }
         ]
       }
