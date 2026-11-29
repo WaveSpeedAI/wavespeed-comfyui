@@ -2,7 +2,7 @@
  * WaveSpeed Predictor - Widget creation and management module
  */
 
-import { getMediaType, getOriginalApiType } from './parameters.js';
+import { getMediaType } from './parameters.js';
 import { createFilePreview, createLoadingPreview, createErrorPreview, createUploadButton, uploadToWaveSpeed } from './media.js';
 import { 
     createComboDomWidget,
@@ -1618,9 +1618,8 @@ export function createParameterWidget(node, param) {
         return createPromptWidget(node, param);
     }
     
-    // Prioritize mediaType already set in parameter object (for expanded array items)
-    // Otherwise determine by parameter name
-    const mediaType = param.mediaType || getMediaType(paramName, getOriginalApiType(param));
+    // The media type parseModelParameters read from the schema (expanded array items copy it)
+    const mediaType = getMediaType(param);
     const isMediaParam = mediaType !== 'file';
 
     let widget = null;
@@ -1780,7 +1779,7 @@ export function updateRequestJson(node) {
         // Check if there is a connection
         const inputSlot = node.inputs?.find(inp => inp.name === paramName);
         const hasConnection = inputSlot && inputSlot.link != null;
-        const mediaType = getMediaType(paramName, getOriginalApiType(param));
+        const mediaType = getMediaType(param);
         const isMediaParam = mediaType !== 'file';
 
         if (hasConnection && isMediaParam) {

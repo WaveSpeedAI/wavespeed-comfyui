@@ -770,8 +770,7 @@ async function loadModelParameters(node, modelValue, apiModule, isRestoring = fa
         const sizeParamGroups = {};
 
         for (const param of parameters) {
-            const originalType = parametersModule.getOriginalApiType(param);
-            const isArray = param.isArray || parametersModule.isArrayParameter(param.name, originalType);
+            const isArray = param.isArray;
             const isSizeEnum = parametersModule.isSizeEnum(param);
             const isSizeRange = parametersModule.isSizeRange(param);
 
@@ -826,7 +825,7 @@ async function loadModelParameters(node, modelValue, apiModule, isRestoring = fa
                     // Regular array: expand to multiple independent parameters
                     const maxItems = Math.min(param.maxItems || 5, 5);
                     const singularName = param.name.endsWith('s') ? param.name.slice(0, -1) : param.name;
-                    const mediaType = parametersModule.getMediaType(param.name, originalType);
+                    const mediaType = parametersModule.getMediaType(param);
 
                     arrayParamGroups[param.name] = {
                         originalParam: param,

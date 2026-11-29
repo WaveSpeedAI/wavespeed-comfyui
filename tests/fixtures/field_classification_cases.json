@@ -1,0 +1,746 @@
+{
+ "_comment": "Field classification cases shared by api-server (pkg/openapi/field_class.go, the source), api-dashboard, wavespeed-desktop-internal, admin-portal, mcp-server and wavespeed-cli. Fields are classified from their declarations only (x-ui-component, x-accept), never their names; text is the one name rule, used by api-server moderation. class: upload | drawing | \"\" (none); kind: image | video | audio | file | \"\"; multiple: one file or a list (uploads and drawings only); text: user-written text that moderation reads. Edit here, then run scripts/sync-field-classification-cases.sh.",
+ "cases": [
+  {
+   "note": "declared upload: one image",
+   "name": "image",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "image/*"
+   },
+   "class": "upload",
+   "kind": "image",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "declared upload: a list of videos",
+   "name": "videos",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "x-ui-component": "uploaders",
+    "x-accept": "video/*"
+   },
+   "class": "upload",
+   "kind": "video",
+   "text": false,
+   "multiple": true
+  },
+  {
+   "note": "the name plays no part: a declared upload named anything",
+   "name": "first_frame",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "audio/mpeg"
+   },
+   "class": "upload",
+   "kind": "audio",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "x-ui-component-props.accept is not read",
+   "name": "clip",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-ui-component-props": {
+     "accept": "video/*"
+    }
+   },
+   "class": "upload",
+   "kind": "file",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "a media name without declarations is not a file",
+   "name": "image",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "an _url media name without declarations is not a file",
+   "name": "image_url",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "a media suffix without declarations is not a file",
+   "name": "last_image",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "a plural media name without declarations is not a file",
+   "name": "images",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "an untyped array named like images is not a file without declarations",
+   "name": "reference_images",
+   "schema": {
+    "type": "array"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "a video name without declarations is not a file",
+   "name": "video",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "an audio_url name without declarations is not a file",
+   "name": "audio_url",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "plural video urls without declarations are not files",
+   "name": "video_urls",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "a mask video named so but undeclared is not a file",
+   "name": "mask_video",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "an undeclared field named prompt_audio is neither a file nor text",
+   "name": "prompt_audio",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "count of images",
+   "name": "num_images",
+   "schema": {
+    "type": "integer"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "boolean with a media word",
+   "name": "generate_audio",
+   "schema": {
+    "type": "boolean"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "plural name on a string",
+   "name": "images",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "singular name on an array",
+   "name": "image",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "media word not at the end",
+   "name": "image_size",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "array of objects named like images",
+   "name": "images",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "image": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "enum is never a file",
+   "name": "image",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "a",
+     "b"
+    ]
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "uploader with an enum is not a file",
+   "name": "image",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "a"
+    ],
+    "x-ui-component": "uploader"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "other component wins over the name",
+   "name": "image_size",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "select"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "other component on a media name",
+   "name": "audio",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "select"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "array component on a media name",
+   "name": "image_references",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "object"
+    },
+    "x-ui-component": "array"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "mask component",
+   "name": "mask_image",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "mask"
+   },
+   "class": "drawing",
+   "kind": "image",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "markup component",
+   "name": "markup_image",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "markup"
+   },
+   "class": "drawing",
+   "kind": "image",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "a mask name without a component is not a file",
+   "name": "mask_image",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "uploaded mask declared as an uploader",
+   "name": "mask_url",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "image/*"
+   },
+   "class": "upload",
+   "kind": "image",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "uploader without accept or media name is a file",
+   "name": "keyframes",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "x-ui-component": "uploaders"
+   },
+   "class": "upload",
+   "kind": "file",
+   "text": false,
+   "multiple": true
+  },
+  {
+   "note": "uploaders with an image accept",
+   "name": "keyframes",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "x-ui-component": "uploaders",
+    "x-accept": "image/*"
+   },
+   "class": "upload",
+   "kind": "image",
+   "text": false,
+   "multiple": true
+  },
+  {
+   "note": "uploader with an image accept",
+   "name": "sref",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "image/*"
+   },
+   "class": "upload",
+   "kind": "image",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "uploader with a specific image type",
+   "name": "background",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "image/jpeg,image/png"
+   },
+   "class": "upload",
+   "kind": "image",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "uploader with an audio accept",
+   "name": "background_music",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "audio/*"
+   },
+   "class": "upload",
+   "kind": "audio",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "accept wins over the name",
+   "name": "audio_source",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "video/*"
+   },
+   "class": "upload",
+   "kind": "video",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "accept naming no media type is a file, whatever the name",
+   "name": "image_data",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": ".zip,application/zip"
+   },
+   "class": "upload",
+   "kind": "file",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "zip upload",
+   "name": "data",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "application/zip"
+   },
+   "class": "upload",
+   "kind": "file",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "3D model upload",
+   "name": "model",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": ".glb,.gltf,.fbx,.obj,.stl"
+   },
+   "class": "upload",
+   "kind": "file",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "subtitle upload",
+   "name": "file",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": ".srt,text/plain"
+   },
+   "class": "upload",
+   "kind": "file",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "mixed accept: the first listed media type (a video field that also takes gif)",
+   "name": "video",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "video/mp4,video/quicktime,image/gif"
+   },
+   "class": "upload",
+   "kind": "video",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "mixed accept: image listed second",
+   "name": "element",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "video/*,image/*"
+   },
+   "class": "upload",
+   "kind": "video",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "mixed accept: the name does not choose",
+   "name": "image",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "video/mp4,image/png"
+   },
+   "class": "upload",
+   "kind": "video",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "x-ui-component-props.accept when there is no x-accept",
+   "name": "mask_image",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "mask",
+    "x-ui-component-props": {
+     "accept": "image/png"
+    }
+   },
+   "class": "drawing",
+   "kind": "image",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "components are matched case-insensitively",
+   "name": "clip",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "Uploader",
+    "x-accept": "video/*"
+   },
+   "class": "upload",
+   "kind": "video",
+   "text": false,
+   "multiple": false
+  },
+  {
+   "note": "prompt",
+   "name": "prompt",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "text",
+   "name": "text",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "textarea"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "script",
+   "name": "script",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "lyrics",
+   "name": "lyrics",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "_prompt suffix",
+   "name": "texture_prompt",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "_prompt suffix shown as a textarea",
+   "name": "video_prompt",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "textarea"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "_text suffix",
+   "name": "reference_text",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "_instructions suffix",
+   "name": "style_instructions",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "_instruction suffix",
+   "name": "voice_instruction",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "any textarea",
+   "name": "style",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "textarea"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "system prompt",
+   "name": "system_prompt",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": true
+  },
+  {
+   "note": "negative_prompt is never text",
+   "name": "negative_prompt",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "textarea"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "enum is never text",
+   "name": "prompt",
+   "schema": {
+    "type": "string",
+    "enum": [
+     "a"
+    ]
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "select is never text",
+   "name": "style",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "select"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "a string neither named nor shown as text",
+   "name": "caption",
+   "schema": {
+    "type": "string"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "boolean with prompt in the name",
+   "name": "enable_prompt_expansion",
+   "schema": {
+    "type": "boolean"
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "text list is not read",
+   "name": "prompts",
+   "schema": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "class": "",
+   "kind": "",
+   "text": false
+  },
+  {
+   "note": "prompt as an uploader is a file, not text",
+   "name": "script",
+   "schema": {
+    "type": "string",
+    "x-ui-component": "uploader",
+    "x-accept": "text/plain"
+   },
+   "class": "upload",
+   "kind": "file",
+   "text": false,
+   "multiple": false
+  }
+ ]
+}

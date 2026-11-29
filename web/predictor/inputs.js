@@ -2,7 +2,7 @@
  * WaveSpeed Predictor - Input slot management module
  */
 
-import { getMediaType, getOriginalApiType, isSizeParameter } from './parameters.js';
+import { getMediaType, isSizeParameter } from './parameters.js';
 import { createMediaWidgetUI } from './widgets.js';
 
 // Configure connection change handlers for a node
@@ -175,7 +175,7 @@ export function setupSingleMediaParameters(node, mediaParams) {
     for (const param of mediaParams) {
         try {
             const paramName = param.name;
-            const mediaType = getMediaType(paramName, getOriginalApiType(param));
+            const mediaType = getMediaType(param);
             const displayName = param.displayName || paramName;
 
             console.log('[WaveSpeed DEBUG] Creating media param:', paramName, 'type:', mediaType);
