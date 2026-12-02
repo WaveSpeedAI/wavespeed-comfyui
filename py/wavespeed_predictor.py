@@ -699,6 +699,102 @@ class DynamicRequest:
         return self.api_path
 
 
+def _stop_if_interrupted():
+    """Raise ComfyUI's interrupt exception when the user pressed Cancel."""
+    import comfy.model_management
+    comfy.model_management.throw_exception_if_processing_interrupted()
+
+
+OUTPUT_TYPES = (any_typ, "IMAGE", "VIDEO", "AUDIO")
+OUTPUT_NAMES = ("output_url", "image", "video", "audio")
+_NATIVE_SLOTS = {1: "image", 2: "video", 3: "audio"}
+
+
+def _status(node_id, text):
+    """Status line on the node. A nicety: never fail a run over it."""
+    if node_id is None:
+        return
+    try:
+        from server import PromptServer
+        PromptServer.instance.send_progress_text(text, node_id)
+    except Exception:
+        pass
+
+
+def _waiter(node_id, task_id=None):
+    """Called about once a second while a task runs: honours Cancel and shows the elapsed time on the node."""
+    import time as _time
+    started = _time.time()
+    tail = f" · task {task_id}" if task_id else ""
+
+    def on_wait():
+        _stop_if_interrupted()
+        _status(node_id, f"WaveSpeed: generating… {int(_time.time() - started)}s{tail}")
+
+    return on_wait
+
+
+def linked_outputs(prompt, node_id):
+    """Which of image / video / audio have something connected, read from the queued prompt.
+
+    Unknown (no prompt passed) means all, so nothing connected is ever left empty."""
+    if not isinstance(prompt, dict) or node_id is None:
+        return set(_NATIVE_SLOTS.values())
+    linked = set()
+    for node in prompt.values():
+        for value in (node.get("inputs") or {}).values():
+            if isinstance(value, list) and len(value) == 2 and str(value[0]) == str(node_id) and value[1] in _NATIVE_SLOTS:
+                linked.add(_NATIVE_SLOTS[value[1]])
+    return linked
+
+
+def native_outputs(output, wanted):
+    """(IMAGE, VIDEO, AUDIO) for a result (a URL or a list of URLs); only the kinds in `wanted` are downloaded.
+
+    A kind the result does not contain stays None. 3D results are not converted (as in the Preview node)."""
+    image = video = audio = None
+    urls = [u for u in (output if isinstance(output, list) else [output]) if isinstance(u, str) and u.startswith(("http://", "https://"))]
+    if not wanted or not urls:
+        return (image, video, audio)
+    from .wavespeed_preview import WaveSpeedAIPreview
+    preview = WaveSpeedAIPreview()
+    if any(preview._is_3d_model_url(u) for u in urls):
+        return (image, video, audio)
+    kinds = [preview._detect_media_type_from_url(u) for u in urls]
+    if "image" in wanted:
+        images = [u for u, k in zip(urls, kinds) if k == "image"]
+        if images:
+            try:
+                image = imageurl2tensor(images)
+            except Exception:
+                image = imageurl2tensor(images[:1])  # images of different sizes cannot share one batch
+    if "video" in wanted:
+        videos = [u for u, k in zip(urls, kinds) if k == "video"]
+        if videos:
+            video = preview._videourl2video(videos[0])
+    if "audio" in wanted:
+        audios = [u for u, k in zip(urls, kinds) if k == "audio"]
+        if audios:
+            audio = preview._audiourl2audio(audios[0])
+    return (image, video, audio)
+
+
+def _is_interrupt(error):
+    try:
+        import comfy.model_management
+        return isinstance(error, comfy.model_management.InterruptProcessingException)
+    except Exception:
+        return False
+
+
+def with_account_hint(message):
+    """Add where to fix it to the API's account errors (credits, top-up), unless the message already links somewhere."""
+    text = message[len("Error: "):] if message.startswith("Error: ") else message
+    if "http" not in text and text.lower().startswith(("insufficient credits", "a top-up is required")):
+        text = f"{text.rstrip('.')}. Add credits at https://wavespeed.ai/top-up"
+    return text
+
+
 class WaveSpeedAIPredictor:
     """
     WaveSpeed AI Predictor Node - All-in-One Solution
@@ -790,18 +886,33 @@ class WaveSpeedAIPredictor:
                 "model_id": ("STRING", {"default": ""}),
                 "request_json": ("STRING", {"default": "{}"}),
                 "param_map": ("STRING", {"default": "{}"}),
+                "unique_id": "UNIQUE_ID",
+                "prompt": "PROMPT",
             }
         }
 
-    RETURN_TYPES = (any_typ,)
-    RETURN_NAMES = ("output_url",)
+    # output_url stays first so existing workflows keep their link. image / video / audio carry the same result as
+    # native ComfyUI data and are downloaded only when something is connected to them.
+    RETURN_TYPES = OUTPUT_TYPES
+    RETURN_NAMES = OUTPUT_NAMES
 
     CATEGORY = "WaveSpeedAI"
     FUNCTION = "generate"
+    DESCRIPTION = (
+        "Runs any WaveSpeedAI hosted model (image, video, audio, 3D): pick a model and its inputs appear on the node. "
+        "Connect WaveSpeedAI Preview to see the result and pass it on as IMAGE, VIDEO or AUDIO. "
+        "Needs an API key in Settings → WaveSpeed."
+    )
+    SEARCH_ALIASES = [
+        "wavespeed", "api", "text to image", "text to video", "image to video", "image edit", "video edit", "upscale",
+        "text to speech", "lipsync", "seedance", "kling", "veo", "wan", "nano banana", "seedream", "gpt image", "minimax",
+    ]
 
-    OUTPUT_NODE = False
+    # An output node: a Predictor alone on the canvas can be queued (the run still happens and is billed);
+    # connect WaveSpeedAI Preview to see the result or pass it on.
+    OUTPUT_NODE = True
 
-    def generate(self, model_id="", request_json="{}", param_map="{}", **kwargs):
+    def generate(self, model_id="", request_json="{}", param_map="{}", unique_id=None, prompt=None, **kwargs):
         """
         All-in-One generation function: create task and execute
 
@@ -821,13 +932,14 @@ class WaveSpeedAIPredictor:
             print(f"    {key}: {type(value).__name__} = {str(value)[:100]}")
         print("=" * 80)
 
+        task_id = None
         try:
             # Get API key from config
             api_key = get_api_key_from_config()
             if not api_key:
                 raise ValueError(
-                    "No API key configured. Please go to Settings → WaveSpeed and enter your API key. "
-                    "You can get an API key at https://wavespeed.ai"
+                    "No API key configured. Create one at https://wavespeed.ai/accesskey, "
+                    "then paste it in Settings → WaveSpeed."
                 )
             # model_id actually contains the api_path from frontend
             api_path = model_id
@@ -1148,12 +1260,23 @@ class WaveSpeedAIPredictor:
             # Step 3: Wait for task completion
             print(f"[WaveSpeed Predictor] Step 3: Waiting for task completion...")
 
-            response = wavespeed_client.send_request(
-                dynamic_request,
-                wait_for_completion=True,
-                polling_interval=5,
-                timeout=None  # no overall cap: tasks can run for hours; wait for a terminal status
-            )
+            submitted = wavespeed_client.send_request(dynamic_request, wait_for_completion=False)
+            task_id = submitted["request_id"]
+            print(f"[WaveSpeed Predictor] Task {task_id} submitted")
+            try:
+                response = wavespeed_client.wait_for_task(
+                    task_id,
+                    polling_interval=5,
+                    timeout=None,  # no overall cap: tasks can run for hours; wait for a terminal status
+                    on_wait=_waiter(unique_id, task_id),  # status text on the node; Cancel stops the wait
+                )
+            except BaseException as wait_error:
+                if _is_interrupt(wait_error):
+                    # The wait stops; the task itself keeps running (and is billed). Say how to get it back.
+                    note = f"Wait cancelled. Task {task_id} keeps running: fetch it with the WaveSpeedAI Result node."
+                    print(f"[WaveSpeed Predictor] {note}")
+                    _status(unique_id, f"WaveSpeed: {note}")
+                raise
 
             if not response:
                 raise ValueError("No response from API")
@@ -1174,12 +1297,14 @@ class WaveSpeedAIPredictor:
             print(f"[WaveSpeed Predictor] Smart output selected: {type(output).__name__} = {output if not isinstance(output, (list, dict)) else f'{type(output).__name__}[{len(output)}]'}")
             print(f"[WaveSpeed Predictor] Generation completed successfully!")
 
-            return (output,)
+            return (output, *native_outputs(output, linked_outputs(prompt, unique_id)))
 
         except Exception as e:
-            error_message = str(e)
+            if _is_interrupt(e):
+                raise
+            error_message = with_account_hint(str(e))
             print(f"[WaveSpeed Predictor] Error: {error_message}")
-            raise Exception(f"WaveSpeedAIPredictor failed: {error_message}")
+            raise Exception(f"WaveSpeed: {error_message}")
 
     def _select_smart_output(self, raw_outputs):
         """
@@ -1278,10 +1403,52 @@ class WaveSpeedAIPredictor:
         return any(ext in url_lower for ext in ['.glb', '.gltf', '.obj', '.ply', '.fbx', '.stl', '.usdz', '.dae', '.3ds'])
 
 
+class WaveSpeedAIResult:
+    """Fetches a task by its id: the way back to a result after the wait was cancelled or ComfyUI was closed."""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "task_id": ("STRING", {"default": "", "tooltip": "The task id shown on the Predictor node while it runs, in the console, and in your history on wavespeed.ai"}),
+            },
+            "hidden": {"unique_id": "UNIQUE_ID", "prompt": "PROMPT"},
+        }
+
+    RETURN_TYPES = OUTPUT_TYPES
+    RETURN_NAMES = OUTPUT_NAMES
+    CATEGORY = "WaveSpeedAI"
+    FUNCTION = "fetch"
+    OUTPUT_NODE = True
+    DESCRIPTION = (
+        "Gets the result of a WaveSpeedAI task by its id, waiting if it is still running. Use it after cancelling "
+        "the wait on a Predictor node: the task keeps running, and this node brings its result back without paying twice."
+    )
+    SEARCH_ALIASES = ["wavespeed", "task id", "request id", "result", "resume", "fetch result"]
+
+    def fetch(self, task_id="", unique_id=None, prompt=None):
+        task_id = (task_id or "").strip()
+        if not task_id:
+            raise ValueError("WaveSpeed: enter the task id to fetch")
+        api_key = get_api_key_from_config()
+        if not api_key:
+            raise ValueError("No API key configured. Create one at https://wavespeed.ai/accesskey, then paste it in Settings → WaveSpeed.")
+        try:
+            response = WaveSpeedClient(api_key).wait_for_task(task_id, polling_interval=5, timeout=None, on_wait=_waiter(unique_id, task_id))
+            output = WaveSpeedAIPredictor()._select_smart_output(response.get("outputs", []))
+            return (output, *native_outputs(output, linked_outputs(prompt, unique_id)))
+        except Exception as e:
+            if _is_interrupt(e):
+                raise
+            raise Exception(f"WaveSpeed: {with_account_hint(str(e))}")
+
+
 NODE_CLASS_MAPPINGS = {
     "WaveSpeedAIPredictor": WaveSpeedAIPredictor,
+    "WaveSpeedAIResult": WaveSpeedAIResult,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "WaveSpeedAIPredictor": "WaveSpeedAI Predictor⚡",
+    "WaveSpeedAIResult": "WaveSpeedAI Result (by task id)",
 }

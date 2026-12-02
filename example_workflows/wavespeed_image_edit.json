@@ -1,0 +1,419 @@
+{
+  "id": "6f12d5ee-b198-44f7-9ba1-a8c3b96a7b34",
+  "revision": 0,
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "WaveSpeedAIPredictor",
+      "pos": [
+        420,
+        80
+      ],
+      "size": [
+        800,
+        874
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "*",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "name": "image_0",
+          "type": "*",
+          "widget": {
+            "name": "image_0"
+          },
+          "link": 2
+        },
+        {
+          "name": "image_1",
+          "type": "*",
+          "widget": {
+            "name": "image_1"
+          },
+          "link": null
+        },
+        {
+          "name": "image_2",
+          "type": "*",
+          "widget": {
+            "name": "image_2"
+          },
+          "link": null
+        },
+        {
+          "name": "image_3",
+          "type": "*",
+          "widget": {
+            "name": "image_3"
+          },
+          "link": null
+        },
+        {
+          "name": "image_4",
+          "type": "*",
+          "widget": {
+            "name": "image_4"
+          },
+          "link": null
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "*",
+          "widget": {
+            "name": "aspect_ratio"
+          },
+          "link": null
+        },
+        {
+          "name": "resolution",
+          "type": "*",
+          "widget": {
+            "name": "resolution"
+          },
+          "link": null
+        },
+        {
+          "name": "output_format",
+          "type": "*",
+          "widget": {
+            "name": "output_format"
+          },
+          "link": null
+        },
+        {
+          "name": "background",
+          "type": "*",
+          "widget": {
+            "name": "background"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output_url",
+          "name": "output_url",
+          "type": "*",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "WaveSpeedAIPredictor"
+      },
+      "widgets_values": [
+        "/api/v3/bytedance/seedream-v5.5/edit",
+        "{\"prompt\":\"Change the background to a sunlit beach at golden hour. Keep the subject, pose and lighting on the subject exactly as they are.\",\"aspect_ratio\":\"1:1\",\"resolution\":\"1k\",\"output_format\":\"png\",\"background\":\"auto\"}",
+        "{\"prompt\":{\"type\":\"string\"},\"images\":{\"type\":\"string\",\"isArray\":true,\"itemType\":\"string\"},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"1:1\",\"1:2\",\"2:1\",\"1:3\",\"3:1\",\"2:3\",\"3:2\",\"3:4\",\"4:3\",\"4:5\",\"5:4\",\"9:16\",\"16:9\",\"9:21\",\"21:9\"]},\"resolution\":{\"type\":\"string\",\"options\":[\"1k\",\"1.5k\",\"2k\",\"3k\"]},\"output_format\":{\"type\":\"string\",\"options\":[\"jpeg\",\"png\"]},\"background\":{\"type\":\"string\",\"options\":[\"auto\",\"transparent\",\"opaque\"]}}",
+        "{\"prompt\":{\"type\":\"string\"},\"images\":{\"type\":\"string\",\"isArray\":true,\"itemType\":\"string\"},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"1:1\",\"1:2\",\"2:1\",\"1:3\",\"3:1\",\"2:3\",\"3:2\",\"3:4\",\"4:3\",\"4:5\",\"5:4\",\"9:16\",\"16:9\",\"9:21\",\"21:9\"]},\"resolution\":{\"type\":\"string\",\"options\":[\"1k\",\"1.5k\",\"2k\",\"3k\"]},\"output_format\":{\"type\":\"string\",\"options\":[\"jpeg\",\"png\"]},\"background\":{\"type\":\"string\",\"options\":[\"auto\",\"transparent\",\"opaque\"]}}",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "wavespeed_main": "",
+        "model_id": "/api/v3/bytedance/seedream-v5.5/edit",
+        "request_json": "{\"prompt\":\"Change the background to a sunlit beach at golden hour. Keep the subject, pose and lighting on the subject exactly as they are.\",\"aspect_ratio\":\"1:1\",\"resolution\":\"1k\",\"output_format\":\"png\",\"background\":\"auto\"}",
+        "param_map": "{\"prompt\":{\"type\":\"string\"},\"images\":{\"type\":\"string\",\"isArray\":true,\"itemType\":\"string\"},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"1:1\",\"1:2\",\"2:1\",\"1:3\",\"3:1\",\"2:3\",\"3:2\",\"3:4\",\"4:3\",\"4:5\",\"5:4\",\"9:16\",\"16:9\",\"9:21\",\"21:9\"]},\"resolution\":{\"type\":\"string\",\"options\":[\"1k\",\"1.5k\",\"2k\",\"3k\"]},\"output_format\":{\"type\":\"string\",\"options\":[\"jpeg\",\"png\"]},\"background\":{\"type\":\"string\",\"options\":[\"auto\",\"transparent\",\"opaque\"]}}",
+        "prompt": "",
+        "images_title": "",
+        "image_0": "",
+        "image_1": "",
+        "image_2": "",
+        "image_3": "",
+        "image_4": "",
+        "aspect_ratio": "",
+        "resolution": "",
+        "output_format": "",
+        "background": ""
+      },
+      "wavespeed": {
+        "modelId": "bytedance/seedream-v5.5/edit",
+        "apiPath": "",
+        "category": "all",
+        "parameterValues": {
+          "prompt": "Change the background to a sunlit beach at golden hour. Keep the subject, pose and lighting on the subject exactly as they are.",
+          "image_0": "",
+          "image_1": "",
+          "image_2": "",
+          "image_3": "",
+          "image_4": "",
+          "aspect_ratio": "1:1",
+          "resolution": "1k",
+          "output_format": "png",
+          "background": "auto"
+        },
+        "requestJsonValue": "{\"prompt\":\"Change the background to a sunlit beach at golden hour. Keep the subject, pose and lighting on the subject exactly as they are.\",\"aspect_ratio\":\"1:1\",\"resolution\":\"1k\",\"output_format\":\"png\",\"background\":\"auto\"}",
+        "savedInputs": [
+          {
+            "name": "prompt",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "image_0",
+            "type": "*",
+            "link": 2,
+            "isExpandedArrayItem": true,
+            "parentArray": "images",
+            "arrayIndex": 0
+          },
+          {
+            "name": "image_1",
+            "type": "*",
+            "link": null,
+            "isExpandedArrayItem": true,
+            "parentArray": "images",
+            "arrayIndex": 1
+          },
+          {
+            "name": "image_2",
+            "type": "*",
+            "link": null,
+            "isExpandedArrayItem": true,
+            "parentArray": "images",
+            "arrayIndex": 2
+          },
+          {
+            "name": "image_3",
+            "type": "*",
+            "link": null,
+            "isExpandedArrayItem": true,
+            "parentArray": "images",
+            "arrayIndex": 3
+          },
+          {
+            "name": "image_4",
+            "type": "*",
+            "link": null,
+            "isExpandedArrayItem": true,
+            "parentArray": "images",
+            "arrayIndex": 4
+          },
+          {
+            "name": "aspect_ratio",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "resolution",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "output_format",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "background",
+            "type": "*",
+            "link": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "WaveSpeedAI Preview",
+      "pos": [
+        1280,
+        80
+      ],
+      "size": [
+        203.9,
+        66
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input_url",
+          "name": "input_url",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "WaveSpeedAI Preview"
+      }
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        280,
+        314
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "COMBO",
+          "widget": {
+            "name": "image"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "choose file to upload",
+          "name": "upload",
+          "type": "IMAGEUPLOAD",
+          "widget": {
+            "name": "upload"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "IMAGE",
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "localized_name": "MASK",
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "example.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 4,
+      "type": "Note",
+      "pos": [
+        60,
+        460
+      ],
+      "size": [
+        320,
+        220
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "WaveSpeedAI: image edit (connect your own image)\n\n1. Create an API key at https://wavespeed.ai/accesskey\n2. Paste it in Settings → WaveSpeed\n3. Queue the workflow\n\nPick any other model on the Predictor node: its inputs rebuild and the rest of the graph stays as it is."
+      ],
+      "widgets_values_named": {
+        "text": "WaveSpeedAI: image edit (connect your own image)\n\n1. Create an API key at https://wavespeed.ai/accesskey\n2. Paste it in Settings → WaveSpeed\n3. Queue the workflow\n\nPick any other model on the Predictor node: its inputs rebuild and the rest of the graph stays as it is."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "*"
+    ],
+    [
+      2,
+      3,
+      0,
+      1,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}

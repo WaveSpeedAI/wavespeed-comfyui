@@ -16,8 +16,9 @@ import tempfile
 import os
 import cv2
 from fractions import Fraction
-from comfy_api.latest._input_impl.video_types import VideoFromComponents
-from comfy_api.latest._util import VideoComponents
+# Public import paths; the private modules they come from have moved between ComfyUI versions.
+from comfy_api.input_impl import VideoFromComponents
+from comfy_api.util import VideoComponents
 from .wavespeed_api.utils import imageurl2tensor, safe_request
 
 
@@ -41,11 +42,16 @@ class WaveSpeedAIPreview:
         }
 
     OUTPUT_NODE = True
-    RETURN_TYPES = ("IMAGE", "VIDEO")
-    RETURN_NAMES = ("image", "video")
+    RETURN_TYPES = ("IMAGE", "VIDEO", "AUDIO")
+    RETURN_NAMES = ("image", "video", "audio")
 
     CATEGORY = "WaveSpeedAI"
     FUNCTION = "preview_universal"
+    DESCRIPTION = (
+        "Shows the result of a WaveSpeedAI Predictor (image, video, audio, 3D or text) and outputs it as "
+        "IMAGE, VIDEO or AUDIO for the rest of the graph."
+    )
+    SEARCH_ALIASES = ["wavespeed", "preview", "url to image", "url to video", "url to audio", "load from url"]
 
     def preview_universal(self, input_url):
         """
@@ -59,7 +65,7 @@ class WaveSpeedAIPreview:
         """
         result = {
             "ui": {},
-            "result": (None, None)  # Default: no image/video output
+            "result": (None, None, None)  # Default: no image/video/audio output
         }
 
         # Handle None or empty input
@@ -72,6 +78,7 @@ class WaveSpeedAIPreview:
 
         output_image = None  # Will hold IMAGE tensor output
         output_video = None  # Will hold VIDEO output
+        output_audio = None  # Will hold AUDIO output
 
         # Case 1: List of URLs (multiple images)
         if isinstance(input_url, list):
@@ -171,6 +178,8 @@ class WaveSpeedAIPreview:
                     output_image = imageurl2tensor([input_url])
                 elif media_type == "video":
                     output_video = self._videourl2video(input_url)
+                elif media_type == "audio":
+                    output_audio = self._audiourl2audio(input_url)
                 else:
                     # Other types (audio, text, etc.): no tensor
                     output_image = None
@@ -192,9 +201,43 @@ class WaveSpeedAIPreview:
             }]
 
         # Set output tensor
-        result["result"] = (output_image, output_video)
+        result["result"] = (output_image, output_video, output_audio)
 
         return result
+
+    def _audiourl2audio(self, url):
+        """Download an audio URL and return ComfyUI AUDIO ({"waveform": [1, channels, samples], "sample_rate"})."""
+        import av  # PyAV: a ComfyUI requirement; torchaudio.load needs torchcodec on recent versions
+        response = safe_request("GET", url, timeout=(15, 300))
+        response.raise_for_status()
+        suffix = os.path.splitext(url.split("?")[0])[1] or ".mp3"
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as f:
+            f.write(response.content)
+            temp_path = f.name
+        try:
+            with av.open(temp_path) as container:
+                if not container.streams.audio:
+                    raise ValueError("No audio stream in the result")
+                stream = container.streams.audio[0]
+                sample_rate = stream.codec_context.sample_rate
+                channels = stream.channels
+                frames = []
+                for frame in container.decode(streams=stream.index):
+                    buf = torch.from_numpy(frame.to_ndarray())
+                    if buf.shape[0] != channels:  # packed formats come as [1, samples * channels]
+                        buf = buf.view(-1, channels).t()
+                    frames.append(buf)
+        finally:
+            try:
+                os.unlink(temp_path)
+            except OSError:
+                pass
+        if not frames:
+            raise ValueError("No audio frames decoded from the result")
+        waveform = torch.cat(frames, dim=1)
+        if not waveform.dtype.is_floating_point:
+            waveform = waveform.float() / (2 ** 15 if waveform.dtype == torch.int16 else 2 ** 31)
+        return {"waveform": waveform.unsqueeze(0), "sample_rate": sample_rate}
 
     def _detect_media_type_from_url(self, url):
         """

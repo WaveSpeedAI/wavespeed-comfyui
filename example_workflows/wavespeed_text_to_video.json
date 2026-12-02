@@ -1,0 +1,284 @@
+{
+  "id": "039858e2-2e1d-4dd8-8e91-b739a7ccdeea",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "WaveSpeedAIPredictor",
+      "pos": [
+        420,
+        80
+      ],
+      "size": [
+        800,
+        718
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "*",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "name": "resolution",
+          "type": "*",
+          "widget": {
+            "name": "resolution"
+          },
+          "link": null
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "*",
+          "widget": {
+            "name": "aspect_ratio"
+          },
+          "link": null
+        },
+        {
+          "name": "duration",
+          "type": "*",
+          "widget": {
+            "name": "duration"
+          },
+          "link": null
+        },
+        {
+          "name": "enable_prompt_expansion",
+          "type": "*",
+          "widget": {
+            "name": "enable_prompt_expansion"
+          },
+          "link": null
+        },
+        {
+          "name": "generate_audio",
+          "type": "*",
+          "widget": {
+            "name": "generate_audio"
+          },
+          "link": null
+        },
+        {
+          "name": "seed",
+          "type": "*",
+          "widget": {
+            "name": "seed"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output_url",
+          "name": "output_url",
+          "type": "*",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "WaveSpeedAIPredictor"
+      },
+      "widgets_values": [
+        "/api/v3/alibaba/wan-3.0/text-to-video",
+        "{\"prompt\":\"A young man with curly hair in a yellow raincoat runs up a stone seaside staircase in the rain, laughing. The handheld camera follows him to the top, where he catches his breath and looks out at a stormy sea as the wind blows his hood back. Sound of rain, waves and his breathing.\",\"resolution\":\"720p\",\"aspect_ratio\":\"16:9\",\"duration\":5,\"enable_prompt_expansion\":false,\"generate_audio\":false,\"seed\":2951636964}",
+        "{\"prompt\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\",\"options\":[\"480p\",\"720p\",\"1080p\"]},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"16:9\",\"9:16\",\"1:1\",\"4:3\",\"3:4\"]},\"duration\":{\"type\":\"number\"},\"enable_prompt_expansion\":{\"type\":\"boolean\"},\"generate_audio\":{\"type\":\"boolean\"},\"seed\":{\"type\":\"number\"}}",
+        "{\"prompt\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\",\"options\":[\"480p\",\"720p\",\"1080p\"]},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"16:9\",\"9:16\",\"1:1\",\"4:3\",\"3:4\"]},\"duration\":{\"type\":\"number\"},\"enable_prompt_expansion\":{\"type\":\"boolean\"},\"generate_audio\":{\"type\":\"boolean\"},\"seed\":{\"type\":\"number\"}}",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "wavespeed_main": "",
+        "model_id": "/api/v3/alibaba/wan-3.0/text-to-video",
+        "request_json": "{\"prompt\":\"A young man with curly hair in a yellow raincoat runs up a stone seaside staircase in the rain, laughing. The handheld camera follows him to the top, where he catches his breath and looks out at a stormy sea as the wind blows his hood back. Sound of rain, waves and his breathing.\",\"resolution\":\"720p\",\"aspect_ratio\":\"16:9\",\"duration\":5,\"enable_prompt_expansion\":false,\"generate_audio\":false,\"seed\":2951636964}",
+        "param_map": "{\"prompt\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\",\"options\":[\"480p\",\"720p\",\"1080p\"]},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"16:9\",\"9:16\",\"1:1\",\"4:3\",\"3:4\"]},\"duration\":{\"type\":\"number\"},\"enable_prompt_expansion\":{\"type\":\"boolean\"},\"generate_audio\":{\"type\":\"boolean\"},\"seed\":{\"type\":\"number\"}}",
+        "prompt": "",
+        "resolution": "",
+        "aspect_ratio": "",
+        "duration": "",
+        "enable_prompt_expansion": "",
+        "generate_audio": "",
+        "seed": ""
+      },
+      "wavespeed": {
+        "modelId": "alibaba/wan-3.0/text-to-video",
+        "apiPath": "",
+        "category": "all",
+        "parameterValues": {
+          "prompt": "A young man with curly hair in a yellow raincoat runs up a stone seaside staircase in the rain, laughing. The handheld camera follows him to the top, where he catches his breath and looks out at a stormy sea as the wind blows his hood back. Sound of rain, waves and his breathing.",
+          "resolution": "720p",
+          "aspect_ratio": "16:9",
+          "duration": 5,
+          "enable_prompt_expansion": false,
+          "generate_audio": false,
+          "seed": 2951636964
+        },
+        "requestJsonValue": "{\"prompt\":\"A young man with curly hair in a yellow raincoat runs up a stone seaside staircase in the rain, laughing. The handheld camera follows him to the top, where he catches his breath and looks out at a stormy sea as the wind blows his hood back. Sound of rain, waves and his breathing.\",\"resolution\":\"720p\",\"aspect_ratio\":\"16:9\",\"duration\":5,\"enable_prompt_expansion\":false,\"generate_audio\":false,\"seed\":2951636964}",
+        "savedInputs": [
+          {
+            "name": "prompt",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "resolution",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "aspect_ratio",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "duration",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "enable_prompt_expansion",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "generate_audio",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "seed",
+            "type": "*",
+            "link": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "WaveSpeedAI Preview",
+      "pos": [
+        1280,
+        80
+      ],
+      "size": [
+        203.9,
+        66
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input_url",
+          "name": "input_url",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "WaveSpeedAI Preview"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Note",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        320,
+        220
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "WaveSpeedAI: text to video\n\n1. Create an API key at https://wavespeed.ai/accesskey\n2. Paste it in Settings → WaveSpeed\n3. Queue the workflow\n\nPick any other model on the Predictor node: its inputs rebuild and the rest of the graph stays as it is."
+      ],
+      "widgets_values_named": {
+        "text": "WaveSpeedAI: text to video\n\n1. Create an API key at https://wavespeed.ai/accesskey\n2. Paste it in Settings → WaveSpeed\n3. Queue the workflow\n\nPick any other model on the Predictor node: its inputs rebuild and the rest of the graph stays as it is."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "*"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}

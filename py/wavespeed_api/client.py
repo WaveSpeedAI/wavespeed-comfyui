@@ -112,7 +112,7 @@ class WaveSpeedClient:
         response = self.session.post(url, headers=self.headers, json=payload, timeout=timeout_tuple)
 
         if response.status_code == 401:
-            raise Exception("Unauthorized: Invalid API key")
+            raise Exception("WaveSpeed rejected the API key. Check it at https://wavespeed.ai/accesskey and update it in Settings → WaveSpeed")
 
         if response.status_code != 200:
             error_message = f"Error: {response.status_code}"
@@ -127,7 +127,7 @@ class WaveSpeedClient:
         response_data = response.json()
         if isinstance(response_data, dict) and 'code' in response_data:
             if response_data['code'] == 401:
-                raise Exception("Unauthorized: Invalid API key")
+                raise Exception("WaveSpeed rejected the API key. Check it at https://wavespeed.ai/accesskey and update it in Settings → WaveSpeed")
             if response_data['code'] != 200:
                 raise Exception(f"API Error: {response_data.get('message', 'Unknown error')}")
             return response_data.get('data', {})
@@ -200,7 +200,7 @@ class WaveSpeedClient:
             except Exception as e:
                 raise Exception(f"Failed to get status of task {request_id}: {e}") from e
 
-    def wait_for_task(self, request_id, polling_interval=5, timeout=None):
+    def wait_for_task(self, request_id, polling_interval=5, timeout=None, on_wait=None):
         """
         Wait for task completion and return the result
 
@@ -217,6 +217,9 @@ class WaveSpeedClient:
         Raises:
             Exception: If the task fails, is cancelled/timed out/deleted, or a positive
                 `timeout` elapses first.
+
+        `on_wait`, if given, is called about once a second while waiting; it may raise to stop
+        the wait (ComfyUI's interrupt check). The task itself is not cancelled.
         """
         if not request_id:
             raise Exception("No valid task ID provided")
@@ -232,11 +235,15 @@ class WaveSpeedClient:
                 error_message = task_status.get("error") or f"Task ended with status: {status}"
                 raise Exception(error_message)
 
-            time.sleep(polling_interval)
+            # Sleep in one-second slices so a cancel is noticed quickly.
+            for _ in range(max(1, int(polling_interval))):
+                if on_wait:
+                    on_wait()
+                time.sleep(1)
 
         raise Exception("Task timed out")
 
-    def send_request(self, request: BaseRequest, wait_for_completion=True, polling_interval=5, timeout=None):
+    def send_request(self, request: BaseRequest, wait_for_completion=True, polling_interval=5, timeout=None, on_wait=None):
         """
         Sends an API request using a request object.
 
@@ -264,7 +271,7 @@ class WaveSpeedClient:
         if not wait_for_completion:
             return {"request_id": request_id, "status": "processing"}
 
-        task_result = self.wait_for_task(request_id, polling_interval=polling_interval, timeout=timeout)
+        task_result = self.wait_for_task(request_id, polling_interval=polling_interval, timeout=timeout, on_wait=on_wait)
         return task_result
 
     def upload_file(self, image: PIL.Image.Image):

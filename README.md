@@ -24,14 +24,17 @@ Support for **20+ AI generation categories** including:
 - And more...
 
 ### 🎯 Unified Interface
-- **Single Predictor Node** - Access 600+ AI models through one node
+- **Single Predictor Node** - Access 1,000+ hosted AI models through one node; a new node starts on a default image model so you can queue right away
 - **Dynamic Parameters** - Model-specific parameters auto-configure
 - **Fuzzy Search** - Quickly find models by name or category
 - **Category Tabs** - Browse models by type
 
 ### ⚡ Performance & UX
 - **Smart Caching** - Fast model loading after first use (first load: 5-10 seconds)
-- **Progress Indicators** - Real-time generation progress
+- **Status While Waiting** - The node shows the elapsed time while a task runs, and ComfyUI's Cancel stops the wait
+- **Price and Balance on the Node** - The selected model's base price and your account balance are shown in the node header
+- **Native Outputs** - IMAGE, VIDEO and AUDIO come straight out of the Predictor, next to the result URL
+- **Templates** - Four ready workflows in ComfyUI's Templates panel (text to image, text to video, image edit, image to video)
 - **Workflow Support** - Save and restore complete workflows
 - **Connection Flexibility** - Connect any compatible input/output
 
@@ -41,61 +44,52 @@ Support for **20+ AI generation categories** including:
 
 ### Prerequisites
 - [ComfyUI](https://github.com/comfyanonymous/ComfyUI) installed
-- [WaveSpeed AI API Key](https://wavespeed.ai) (free tier available)
+- A WaveSpeedAI API key: create one at [wavespeed.ai/accesskey](https://wavespeed.ai/accesskey)
 
-> 💡 **Built on**: ComfyUI v0.8.2 (Frontend v1.35.9)
+### Install with ComfyUI Manager (recommended)
 
-### Installation Steps
+Open **Manager → Custom Nodes Manager**, search for **WaveSpeed** and install **WaveSpeed AI - Universal Generation**. Restart ComfyUI.
 
-**Step 1: Clone the plugin**
+### Or with comfy-cli
+
+```bash
+comfy node install wavespeed-comfyui
+```
+
+Both ways install the Python requirements into ComfyUI's own environment.
+
+### Manual install
 
 ```bash
 cd ComfyUI/custom_nodes
 git clone https://github.com/WaveSpeedAI/wavespeed-comfyui.git
-cd wavespeed-comfyui
 ```
 
-**Step 2: Find ComfyUI's Python path**
-
-Start ComfyUI and check the console output for:
-```
-** Python executable: D:\Projects\ComfyUI\.venv\Scripts\python.exe
-```
-Copy that path.
-
-**Step 3: Install dependencies**
-
-Use the Python path from Step 2:
+Then install `requirements.txt` with the Python that runs ComfyUI (ComfyUI prints it at start as `** Python executable: ...`), for example:
 
 ```bash
-# Windows example:
-D:\Projects\ComfyUI\.venv\Scripts\python.exe -m pip install -r requirements.txt
-
-# Linux/Mac example:
-/home/user/ComfyUI/.venv/bin/python -m pip install -r requirements.txt
+/path/to/ComfyUI/.venv/bin/python -m pip install -r wavespeed-comfyui/requirements.txt
 ```
 
-**Step 4: Restart ComfyUI**
-
-Close and restart ComfyUI. You should see WaveSpeed nodes available.
-
-> ⚠️ **Why this matters**: If you just run `pip install -r requirements.txt`, it might install to the wrong Python environment, causing `ModuleNotFoundError`.
-
-Restart ComfyUI after installation.
+A plain `pip install` may target a different Python and leave the nodes missing. Restart ComfyUI afterwards.
 
 ### Configuration
-1. Get your API key from [WaveSpeed AI](https://wavespeed.ai)
-2. In ComfyUI: `Settings` → `WaveSpeed` → Enter API Key
-3. Or create `config.json` in plugin directory:
+1. Create an API key at [wavespeed.ai/accesskey](https://wavespeed.ai/accesskey)
+2. In ComfyUI: `Settings` → `WaveSpeed` → paste it into **WaveSpeed API Key**. Predictor nodes already on the canvas load their models as soon as the key is saved.
+3. Or create `config.json` in the plugin directory:
 ```json
 {
   "api_key": "your_api_key_here"
 }
 ```
 
-> 💡 **Prefer node-based API key input?** Switch to the [`feature/client-node-api-key`](https://github.com/WaveSpeedAI/wavespeed-comfyui/tree/feature/client-node-api-key) branch to use a dedicated **WaveSpeed Client** node for API key configuration via node connection instead of Settings.
+> ⏱️ **First load**: with a key configured, the first load makes one model-catalog request and usually takes 5-10 seconds. After that the list is cached.
 
-> ⏱️ **First Load Notice**: After an API key is configured, the first load makes one authenticated model-catalog request and usually takes **5-10 seconds depending on your network**. Categories and model details are derived from that cached catalog, so subsequent loads are instant.
+### First run
+
+Open **Templates** in ComfyUI and pick one of the WaveSpeed workflows, or add a **WaveSpeedAI Predictor** node: it starts on a default image model, so type a prompt and queue. Connect **WaveSpeedAI Preview** to see the result and pass it on as IMAGE, VIDEO or AUDIO.
+
+Prefer no node graph? The same models run from a prompt box in the [image](https://wavespeed.ai/image-generator) and [video](https://wavespeed.ai/video-generator) generators, and [WaveSpeed Desktop](https://wavespeed.ai/desktop) chains them into visual workflows without a GPU.
 
 ---
 
@@ -109,7 +103,7 @@ Restart ComfyUI after installation.
 
 **Use Case:** Generate professional-quality images from text descriptions
 
-**Models:** Flux Dev, SDXL, Ghibli Style, etc.
+**Models:** Seedream, Nano Banana, GPT Image, FLUX, Qwen Image, etc.
 
 **Key Features:**
 - Multiple aspect ratios (1:1, 16:9, 9:16, etc.)
@@ -284,8 +278,8 @@ https://github.com/user-attachments/assets/c6f5383b-2b80-4166-b9ea-dcfe406884b6
 1. **Stage 1: Text-to-Image (WaveSpeed Predictor #1)**
    - Generate base image from text prompt
    - Model: Text-to-Image model (e.g., FLUX)
-   - Output: ComfyUI IMAGE tensor
-   - **Native Integration**: Output connects directly to ComfyUI Preview Image node
+   - Output: the result URL
+   - Connect WaveSpeedAI Preview to turn it into a ComfyUI IMAGE for native nodes
 
 2. **Stage 2: Image-to-Image Enhancement (WaveSpeed Predictor #2)**
    - Enhance and refine the generated image
@@ -366,13 +360,27 @@ https://github.com/user-attachments/assets/10949f10-4010-4eed-a38e-159ec83dede0
   - Media inputs: `image`, `video`, `audio` (accepts ComfyUI IMAGE/VIDEO/AUDIO tensors or URLs)
   - All parameters can be set via UI widgets or connected from other nodes
 
-**Output:**
-- `output` (ANY) - URL string or list of URLs:
+**Outputs:**
+- `output_url` (ANY) - URL string or list of URLs:
   - Single output → URL string (e.g., `"https://cdn.wavespeed.ai/image.png"`)
   - Multiple outputs → List of URLs (e.g., `["url1", "url2"]`)
   - 3D model tasks → List containing preview images + 3D model URL
+- `image` (IMAGE), `video` (VIDEO), `audio` (AUDIO) - the same result as native ComfyUI data, so it connects straight to Preview Image, Save Video, Save Audio or any other node. Each is downloaded only when something is connected to it; a kind the result does not contain stays empty.
 
-**Note:** Output is URL format, not tensor. Use WaveSpeedAI Preview node to convert to IMAGE/VIDEO tensors for further processing.
+While a task runs, the node shows the elapsed time and the task id. ComfyUI's Cancel stops the wait; the task itself keeps running, and the **WaveSpeedAI Result** node brings its result back.
+
+The header shows the selected model's base price and your account balance.
+
+---
+
+### WaveSpeedAI Result (by task id) 🔁
+
+**Input:**
+- `task_id` (STRING) - the id shown on the Predictor node while it runs (also in the console and in your history on wavespeed.ai)
+
+**Outputs:** the same four as the Predictor (`output_url`, `image`, `video`, `audio`).
+
+Use it after cancelling a wait or closing ComfyUI: it waits for the task if it is still running and returns the result, without running (or paying for) the model again.
 
 ---
 
@@ -383,7 +391,8 @@ https://github.com/user-attachments/assets/10949f10-4010-4eed-a38e-159ec83dede0
 
 **Output:**
 - `image` (IMAGE) - ComfyUI IMAGE tensor (if input is image URL)
-- `video` (VIDEO) - ComfyUI VIDEO tensor (if input is video URL)
+- `video` (VIDEO) - ComfyUI VIDEO (if input is video URL)
+- `audio` (AUDIO) - ComfyUI AUDIO (if input is audio URL)
 
 **Note:** Automatically detects input type and converts URLs to tensors. For 3D model tasks, only displays preview without tensor conversion.
 
@@ -474,10 +483,7 @@ plugin through its custom graph workspace. See [docs/krita.md](docs/krita.md) fo
 <details>
 <summary><b>Q: How do I get an API key?</b></summary>
 
-Visit [WaveSpeed AI](https://wavespeed.ai) and sign up. Free tier includes:
-- 100 credits per month
-- Access to all models
-- No credit card required
+Sign in to WaveSpeedAI and create a key at [wavespeed.ai/accesskey](https://wavespeed.ai/accesskey). You can sign up without a credit card, and eligible new accounts get $1 in free credits. Models are paid per run from your balance; each model page shows its price.
 </details>
 
 <details>
@@ -595,6 +601,19 @@ Our support team is ready to assist you with any questions or issues.
 ---
 
 ## 📊 Changelog
+
+### v2.0.13
+- A new Predictor node starts on a default image model; four workflows ship in ComfyUI's Templates panel
+- Without an API key the node says where to get one and where to paste it, and it loads its models as soon as the key is saved
+- A key set through `config.json` is no longer removed when ComfyUI loads with an empty setting
+- The model field sits above the category tabs, which no longer grow over it or over the first parameter
+- A Predictor alone on the canvas can be queued; Preview adds an AUDIO output
+- While a task runs the node shows the elapsed time and the task id, and Cancel stops the wait
+- The Predictor outputs IMAGE, VIDEO and AUDIO directly, next to the URL (downloaded only when connected)
+- New node WaveSpeedAI Result: get a task's result by its id, for example after a cancelled wait
+- The node shows your account balance, updated after every run
+- The selected model's base price is shown on the node; insufficient-credit and rejected-key errors say where to fix it
+- Both nodes have a description and search aliases (search "seedance" or "text to video")
 
 ### v2.0.0
 - Complete architecture redesign with unified Predictor node

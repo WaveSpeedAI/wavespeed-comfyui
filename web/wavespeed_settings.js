@@ -19,15 +19,19 @@ app.registerExtension({
             name: "WaveSpeed API Key",
             type: "text",
             defaultValue: "",
-            tooltip: "Enter your WaveSpeed API key. Get one at https://wavespeed.ai",
+            tooltip: "Enter your WaveSpeed API key. Create one at https://wavespeed.ai/accesskey",
             attrs: {
                 placeholder: "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
                 style: "width: 400px; font-family: monospace;"
             },
-            async onChange(value) {
+            async onChange(value, oldValue) {
                 try {
                     // Trim whitespace
                     const apiKey = (value || "").trim();
+
+                    // ComfyUI calls onChange once when the setting is registered (no previous value). An empty
+                    // value then is not the user clearing the field: a key set through config.json must stay.
+                    if (!apiKey && oldValue === undefined) return;
 
                     if (!apiKey) {
                         // Delete API key if empty
@@ -60,6 +64,8 @@ app.registerExtension({
                     if (result.success) {
                         clearModelCache();
                         console.log("[WaveSpeed Settings] API key saved successfully");
+                        // Predictor nodes already on the canvas reload their model list (wavespeed_predictor.js).
+                        window.dispatchEvent(new CustomEvent("wavespeed:api-key-saved"));
                     } else {
                         console.error("[WaveSpeed Settings] Failed to save API key:", result.error);
                         app.ui.dialog.show(`Failed to save API key: ${result.error}`);

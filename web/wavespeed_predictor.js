@@ -6,6 +6,7 @@
  */
 
 import { app } from "../../../scripts/app.js";
+import { api } from "../../../scripts/api.js";
 import { FuzzyModelSelector, createLoadingProgress } from "./predictor/FuzzyModelSelector.js";
 import { updateRequestJson } from "./predictor/widgets.js";
 import { createSizeComponentWidget, createRatioButtonsWidget } from "./predictor/sizeComponentWidget.js";
@@ -300,7 +301,11 @@ async function createBasicUI(node, apiModule, utilsModule) {
             }
         } catch (error) {
             console.error('[WaveSpeed Predictor] Preload failed:', error);
-            app.ui.dialog.show(`Failed to load WaveSpeed models: ${error.message}`);
+            if (isMissingApiKeyError(error)) {
+                app.ui.dialog.show(MISSING_API_KEY_HELP);
+            } else {
+                app.ui.dialog.show(`Failed to load WaveSpeed models: ${error.message}`);
+            }
         }
 
         // Remove loading indicator - compatible with both Canvas and Vue rendering modes
@@ -418,8 +423,42 @@ async function createBasicUI(node, apiModule, utilsModule) {
             }, 2000);
         };
 
+        // A key saved in Settings → WaveSpeed reloads the list of this node, so it does not stay empty.
+        const onApiKeySaved = async () => {
+            if (!node.graph) {
+                window.removeEventListener('wavespeed:api-key-saved', onApiKeySaved);
+                return;
+            }
+            const hadModel = !!node.wavespeedState?.modelId;
+            await refreshBtn.onclick();
+            if (!hadModel && !node._wavespeed_savedData) selectDefaultModel(node);
+        };
+        window.addEventListener('wavespeed:api-key-saved', onApiKeySaved);
+
+        // Price of the selected model (its base price; options such as resolution or duration change the total).
+        const priceLabel = document.createElement('span');
+        priceLabel.className = 'wavespeed-price';
+        priceLabel.style.marginLeft = 'auto';
+        priceLabel.style.marginRight = '8px';
+        priceLabel.style.color = '#9ad17a';
+        priceLabel.style.fontSize = '12px';
+        priceLabel.title = 'Base price of this model. Options such as resolution or duration change the total; the model page lists them.';
+        node._priceLabel = priceLabel;
+
+        // Account balance, refreshed when the node appears, when a key is saved and after every run.
+        const balanceLabel = document.createElement('span');
+        balanceLabel.className = 'wavespeed-balance';
+        balanceLabel.style.marginRight = '8px';
+        balanceLabel.style.color = '#b9b9b9';
+        balanceLabel.style.fontSize = '12px';
+        balanceLabel.title = 'Your WaveSpeedAI credit balance. Add credits at wavespeed.ai/top-up';
+        balanceLabel.textContent = lastBalanceText;
+
         header.appendChild(title);
+        header.appendChild(priceLabel);
+        header.appendChild(balanceLabel);
         header.appendChild(refreshBtn);
+        refreshBalance();
         mainContainer.appendChild(header);
 
         // 2. Category tabs
@@ -434,6 +473,11 @@ async function createBasicUI(node, apiModule, utilsModule) {
         tabsWrapper.style.flexWrap = 'wrap';
         tabsWrapper.style.gap = '4px';
         tabsWrapper.style.justifyContent = 'flex-start';
+        // The catalog has dozens of categories: keep the tabs to about three rows and scroll the rest, so they
+        // never grow past the fixed height of this block and cover the model selector or the first parameter.
+        tabsWrapper.style.maxHeight = '80px';
+        tabsWrapper.style.overflowY = 'auto';
+        tabsWrapper.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
 
         // Add "All" tab
         const allTab = createCategoryTabButton('All', 'all', true, node, utilsModule, tabsWrapper);
@@ -477,7 +521,8 @@ async function createBasicUI(node, apiModule, utilsModule) {
 
         const selectorElement = fuzzySelector.create();
         modelSelectorContainer.appendChild(selectorElement);
-        mainContainer.appendChild(modelSelectorContainer);
+        // Above the category tabs: the model field is the first thing to see and is never pushed out of view.
+        mainContainer.insertBefore(modelSelectorContainer, categoryTabsContainer);
 
         // Save FuzzyModelSelector reference
         node._fuzzyModelSelector = fuzzySelector;
@@ -563,6 +608,9 @@ async function createBasicUI(node, apiModule, utilsModule) {
         // Check if workflow data needs to be restored
         if (node._wavespeed_savedData) {
             await restoreWorkflowData(node, apiModule);
+        } else {
+            // A node just dropped on the canvas starts on the default model, so Queue works after typing a prompt.
+            selectDefaultModel(node);
         }
 
         // Configure connection change handlers
@@ -645,6 +693,51 @@ function updateCategoryTabsUI(node, utilsModule) {
 }
 
 // Load model parameters
+// The model a new node starts on: the default image model of WaveSpeed's own apps (the first entry of the
+// product-wide list the chat page and the MCP server use). Update it when that default changes.
+const DEFAULT_MODEL_ID = 'bytedance/seedream-v5.5';
+
+// One balance for every Predictor node on the canvas.
+let lastBalanceText = '';
+let balanceRequest = null;
+
+function refreshBalance() {
+    if (balanceRequest) return balanceRequest;
+    balanceRequest = (async () => {
+        try {
+            const result = await (await api.fetchApi('/wavespeed/api/balance')).json();
+            const balance = Number(result?.data?.balance);
+            lastBalanceText = result?.success && Number.isFinite(balance) ? `Balance $${balance.toFixed(2)}` : '';
+        } catch (error) {
+            lastBalanceText = '';
+        }
+        document.querySelectorAll('.wavespeed-balance').forEach((el) => { el.textContent = lastBalanceText; });
+        balanceRequest = null;
+    })();
+    return balanceRequest;
+}
+
+// A finished run changed the balance; a saved key changed the account.
+api.addEventListener('execution_success', () => refreshBalance());
+window.addEventListener('wavespeed:api-key-saved', () => refreshBalance());
+
+const MISSING_API_KEY_HELP =
+    'WaveSpeed needs an API key to load its models.<br><br>' +
+    '1. Create a key at <a href="https://wavespeed.ai/accesskey" target="_blank" rel="noopener noreferrer">wavespeed.ai/accesskey</a><br>' +
+    '2. In ComfyUI open Settings → WaveSpeed and paste it into "WaveSpeed API Key"<br><br>' +
+    'The node loads its models as soon as the key is saved.';
+
+function isMissingApiKeyError(error) {
+    return /api key/i.test(error?.message || '');
+}
+
+function selectDefaultModel(node) {
+    const selector = node._fuzzyModelSelector;
+    if (!selector || node.wavespeedState?.modelId) return;
+    const model = (selector.models || []).find(m => m.modelId === DEFAULT_MODEL_ID);
+    if (model) selector.selectModel(model);
+}
+
 async function loadModelParameters(node, modelValue, apiModule, isRestoring = false) {
     try {
         // Parse model ID
@@ -661,6 +754,11 @@ async function loadModelParameters(node, modelValue, apiModule, isRestoring = fa
         const modelDetail = await apiModule.getCachedModelDetail(actualModelId);
         if (!modelDetail?.input_schema) {
             return;
+        }
+
+        if (node._priceLabel) {
+            const price = Number(modelDetail.base_price);
+            node._priceLabel.textContent = Number.isFinite(price) && price > 0 ? `Base price $${+price.toFixed(4)}` : '';
         }
 
         // Dynamically import parameters module

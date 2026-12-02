@@ -104,7 +104,8 @@ export async function filterModels(node) {
             node._fuzzyModelSelector.setValue("Select a model...");
         } else {
             node._fuzzyModelSelector.updateModels([]);
-            node._fuzzyModelSelector.setValue("No models found");
+            // An empty catalog right after install almost always means no API key yet.
+            node._fuzzyModelSelector.setValue(allModels.length === 0 ? "Add your API key in Settings → WaveSpeed" : "No models found");
             clearDynamicWidgets(node);
         }
     }

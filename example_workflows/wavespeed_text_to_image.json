@@ -1,0 +1,252 @@
+{
+  "id": "1c58b189-5bfb-462c-9b2b-ebca4438f2dd",
+  "revision": 0,
+  "last_node_id": 3,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "WaveSpeedAIPredictor",
+      "pos": [
+        420,
+        80
+      ],
+      "size": [
+        800,
+        604
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "prompt",
+          "type": "*",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": null
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "*",
+          "widget": {
+            "name": "aspect_ratio"
+          },
+          "link": null
+        },
+        {
+          "name": "resolution",
+          "type": "*",
+          "widget": {
+            "name": "resolution"
+          },
+          "link": null
+        },
+        {
+          "name": "output_format",
+          "type": "*",
+          "widget": {
+            "name": "output_format"
+          },
+          "link": null
+        },
+        {
+          "name": "background",
+          "type": "*",
+          "widget": {
+            "name": "background"
+          },
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "output_url",
+          "name": "output_url",
+          "type": "*",
+          "links": [
+            1
+          ]
+        },
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "WaveSpeedAIPredictor"
+      },
+      "widgets_values": [
+        "/api/v3/bytedance/seedream-v5.5",
+        "{\"prompt\":\"A fashion editorial photo of a young woman standing between sculptural archways painted coral and sky blue, one hand on the curved wall. She wears a voluminous ivory gown with ruffled sleeves and tiny pearl details, her long dark hair in a single thick braid with a small white flower. Soft studio light, saturated colours, the grain of 35mm film.\",\"aspect_ratio\":\"1:1\",\"resolution\":\"1k\",\"output_format\":\"png\",\"background\":\"auto\"}",
+        "{\"prompt\":{\"type\":\"string\"},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"1:1\",\"1:2\",\"2:1\",\"1:3\",\"3:1\",\"2:3\",\"3:2\",\"3:4\",\"4:3\",\"4:5\",\"5:4\",\"9:16\",\"16:9\",\"9:21\",\"21:9\"]},\"resolution\":{\"type\":\"string\",\"options\":[\"1k\",\"1.5k\",\"2k\",\"3k\"]},\"output_format\":{\"type\":\"string\",\"options\":[\"jpeg\",\"png\"]},\"background\":{\"type\":\"string\",\"options\":[\"auto\",\"transparent\",\"opaque\"]}}",
+        "{\"prompt\":{\"type\":\"string\"},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"1:1\",\"1:2\",\"2:1\",\"1:3\",\"3:1\",\"2:3\",\"3:2\",\"3:4\",\"4:3\",\"4:5\",\"5:4\",\"9:16\",\"16:9\",\"9:21\",\"21:9\"]},\"resolution\":{\"type\":\"string\",\"options\":[\"1k\",\"1.5k\",\"2k\",\"3k\"]},\"output_format\":{\"type\":\"string\",\"options\":[\"jpeg\",\"png\"]},\"background\":{\"type\":\"string\",\"options\":[\"auto\",\"transparent\",\"opaque\"]}}",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "widgets_values_named": {
+        "wavespeed_main": "",
+        "model_id": "/api/v3/bytedance/seedream-v5.5",
+        "request_json": "{\"prompt\":\"A fashion editorial photo of a young woman standing between sculptural archways painted coral and sky blue, one hand on the curved wall. She wears a voluminous ivory gown with ruffled sleeves and tiny pearl details, her long dark hair in a single thick braid with a small white flower. Soft studio light, saturated colours, the grain of 35mm film.\",\"aspect_ratio\":\"1:1\",\"resolution\":\"1k\",\"output_format\":\"png\",\"background\":\"auto\"}",
+        "param_map": "{\"prompt\":{\"type\":\"string\"},\"aspect_ratio\":{\"type\":\"string\",\"options\":[\"1:1\",\"1:2\",\"2:1\",\"1:3\",\"3:1\",\"2:3\",\"3:2\",\"3:4\",\"4:3\",\"4:5\",\"5:4\",\"9:16\",\"16:9\",\"9:21\",\"21:9\"]},\"resolution\":{\"type\":\"string\",\"options\":[\"1k\",\"1.5k\",\"2k\",\"3k\"]},\"output_format\":{\"type\":\"string\",\"options\":[\"jpeg\",\"png\"]},\"background\":{\"type\":\"string\",\"options\":[\"auto\",\"transparent\",\"opaque\"]}}",
+        "prompt": "",
+        "aspect_ratio": "",
+        "resolution": "",
+        "output_format": "",
+        "background": ""
+      },
+      "wavespeed": {
+        "modelId": "bytedance/seedream-v5.5",
+        "apiPath": "",
+        "category": "all",
+        "parameterValues": {
+          "prompt": "A fashion editorial photo of a young woman standing between sculptural archways painted coral and sky blue, one hand on the curved wall. She wears a voluminous ivory gown with ruffled sleeves and tiny pearl details, her long dark hair in a single thick braid with a small white flower. Soft studio light, saturated colours, the grain of 35mm film.",
+          "aspect_ratio": "1:1",
+          "resolution": "1k",
+          "output_format": "png",
+          "background": "auto"
+        },
+        "requestJsonValue": "{\"prompt\":\"A fashion editorial photo of a young woman standing between sculptural archways painted coral and sky blue, one hand on the curved wall. She wears a voluminous ivory gown with ruffled sleeves and tiny pearl details, her long dark hair in a single thick braid with a small white flower. Soft studio light, saturated colours, the grain of 35mm film.\",\"aspect_ratio\":\"1:1\",\"resolution\":\"1k\",\"output_format\":\"png\",\"background\":\"auto\"}",
+        "savedInputs": [
+          {
+            "name": "prompt",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "aspect_ratio",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "resolution",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "output_format",
+            "type": "*",
+            "link": null
+          },
+          {
+            "name": "background",
+            "type": "*",
+            "link": null
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "WaveSpeedAI Preview",
+      "pos": [
+        1280,
+        80
+      ],
+      "size": [
+        203.9,
+        66
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "input_url",
+          "name": "input_url",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "image",
+          "name": "image",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "localized_name": "video",
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        },
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "WaveSpeedAI Preview"
+      }
+    },
+    {
+      "id": 3,
+      "type": "Note",
+      "pos": [
+        60,
+        80
+      ],
+      "size": [
+        320,
+        220
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "WaveSpeedAI: text to image\n\n1. Create an API key at https://wavespeed.ai/accesskey\n2. Paste it in Settings → WaveSpeed\n3. Queue the workflow\n\nPick any other model on the Predictor node: its inputs rebuild and the rest of the graph stays as it is."
+      ],
+      "widgets_values_named": {
+        "text": "WaveSpeedAI: text to image\n\n1. Create an API key at https://wavespeed.ai/accesskey\n2. Paste it in Settings → WaveSpeed\n3. Queue the workflow\n\nPick any other model on the Predictor node: its inputs rebuild and the rest of the graph stays as it is."
+      },
+      "color": "#432",
+      "bgcolor": "#653"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "*"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    }
+  },
+  "version": 0.4
+}

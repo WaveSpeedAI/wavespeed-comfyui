@@ -128,7 +128,7 @@ async def fetch_model_catalog_from_api():
     """Fetch the official catalog with the API key already configured by the user."""
     api_key = get_effective_api_key()
     if not api_key:
-        raise ModelCatalogError("Configure a WaveSpeed API key before loading models")
+        raise ModelCatalogError("No WaveSpeed API key yet. Create one at https://wavespeed.ai/accesskey and paste it in Settings → WaveSpeed")
 
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -140,7 +140,7 @@ async def fetch_model_catalog_from_api():
     async with aiohttp.ClientSession(timeout=timeout) as session:
         async with session.get(MODEL_CATALOG_URL, headers=headers) as resp:
             if resp.status in (401, 403):
-                raise ModelCatalogError("The configured WaveSpeed API key cannot read the model catalog")
+                raise ModelCatalogError("WaveSpeed rejected the API key. Check it at https://wavespeed.ai/accesskey and update it in Settings → WaveSpeed")
             if resp.status != 200:
                 raise ModelCatalogError(f"Model catalog API returned HTTP {resp.status}")
             try:
@@ -587,6 +587,29 @@ async def save_config_endpoint(request):
             "success": False,
             "error": str(e)
         })
+
+@PromptServer.instance.routes.get("/wavespeed/api/balance")
+async def get_balance_endpoint(request):
+    """The account's credit balance in USD, for the label on the Predictor node. Never returns the key."""
+    api_key = get_effective_api_key()
+    if not api_key:
+        return web.json_response({"success": False, "error": "no_api_key"})
+    try:
+        headers = {"Authorization": f"Bearer {api_key}", "Accept": "application/json", **get_client_headers()}
+        timeout = aiohttp.ClientTimeout(total=15, connect=10)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get("https://api.wavespeed.ai/api/v3/balance", headers=headers) as resp:
+                if resp.status != 200:
+                    return web.json_response({"success": False, "error": f"HTTP {resp.status}"})
+                payload = await resp.json()
+        data = payload.get("data") if isinstance(payload, dict) and isinstance(payload.get("data"), dict) else payload
+        balance = data.get("balance") if isinstance(data, dict) else None
+        if not isinstance(balance, (int, float)):
+            return web.json_response({"success": False, "error": "unexpected response"})
+        return web.json_response({"success": True, "data": {"balance": balance}})
+    except Exception as e:
+        return web.json_response({"success": False, "error": str(e)})
+
 
 @PromptServer.instance.routes.get("/wavespeed/api/get_config")
 async def get_config_endpoint(request):
