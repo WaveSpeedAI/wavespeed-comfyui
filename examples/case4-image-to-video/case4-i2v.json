@@ -42,7 +42,7 @@
       },
       "widgets_values": [
         "",
-        "/api/v3/wavespeed-ai/minimax-h3/image-to-video",
+        "/api/v3/alibaba/wan-2.6/image-to-video",
         "{\"prompt\": \"Subtle cinematic motion, rain falling,\\nneon lights flickering slightly,\\ngentle camera movement, realistic atmosphere,\\nkeep character identity consistent\", \"resolution\": \"768p\", \"duration\": 5, \"seed\": -1}",
         "{\"image\": {\"type\": \"string\"}, \"last_image\": {\"type\": \"string\"}, \"prompt\": {\"type\": \"string\"}, \"resolution\": {\"type\": \"string\", \"options\": [\"480p\", \"540p\", \"768p\", \"1080p\"]}, \"duration\": {\"type\": \"number\", \"options\": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}, \"seed\": {\"type\": \"number\"}}",
         "",

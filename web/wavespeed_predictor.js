@@ -770,9 +770,18 @@ async function loadModelParameters(node, modelValue, apiModule, isRestoring = fa
         node.wavespeedState.modelId = actualModelId;
         node.wavespeedState.parameters = parameters;
 
-        // Only reset parameter values in non-restore mode
+        // Only reset parameter values in non-restore mode. The text the user already wrote survives a model
+        // switch when the new model takes it too: trying the same prompt on another model is the common case.
         if (!isRestoring) {
-            node.wavespeedState.parameterValues = {};
+            const previous = node.wavespeedState.parameterValues || {};
+            const accepted = new Set(parameters.map((p) => p.name));
+            const carried = {};
+            for (const name of ['prompt', 'negative_prompt']) {
+                if (accepted.has(name) && typeof previous[name] === 'string' && previous[name].trim()) {
+                    carried[name] = previous[name];
+                }
+            }
+            node.wavespeedState.parameterValues = carried;
         }
 
         // Update hidden widgets

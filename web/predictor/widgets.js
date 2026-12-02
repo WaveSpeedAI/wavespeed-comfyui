@@ -886,7 +886,9 @@ export function createPromptWidget(node, param) {
     const textarea = document.createElement('textarea');
     const uniqueId = `${param.name}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     textarea.id = uniqueId;
-    textarea.value = param.default || '';
+    // A value already held for this parameter (the prompt carried over a model switch) wins over the default.
+    const heldValue = node.wavespeedState?.parameterValues?.[param.name];
+    textarea.value = typeof heldValue === 'string' && heldValue ? heldValue : (param.default || '');
     textarea.setAttribute('autocomplete', 'off');
 
     textarea.placeholder = `Enter ${param.displayName || param.name}...`;

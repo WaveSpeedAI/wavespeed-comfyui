@@ -42,7 +42,7 @@
       },
       "widgets_values": [
         "",
-        "/api/v3/hyper3d/rodin-v2/image-to-3d",
+        "/api/v3/hyper3d/rodin-v2.5/image-to-3d",
         "{\"prompt\":\"Create a high-quality 3D model of the character.\\nRealistic proportions, detailed clothing,\\ncyberpunk futuristic outfit,\\nclean topology, suitable for real-time rendering\",\"image_0\":\"\",\"image_1\":\"\",\"image_2\":\"\",\"image_3\":\"\",\"image_4\":\"\",\"material\":\"PBR\",\"quality_and_mesh\":\"4k_Quad\",\"geometry_file_format\":\"glb\",\"addons\":\"HighPack\",\"ta_pose\":false,\"use_original_alpha\":false,\"preview_render\":false,\"seed\":21689}",
         "{\"prompt\":{\"type\":\"string\"},\"images\":{\"type\":\"string\",\"isArray\":true,\"itemType\":\"string\"},\"material\":{\"type\":\"string\",\"options\":[\"PBR\",\"All\",\"Shaded\"]},\"quality_and_mesh\":{\"type\":\"string\",\"options\":[\"4k_Quad\",\"8k_Quad\",\"18k_Quad\",\"50k_Quad\",\"2K_Triangle\",\"20K_Triangle\",\"250K_Triangle\",\"500K_Triangle\"]},\"geometry_file_format\":{\"type\":\"string\",\"options\":[\"glb\",\"fbx\",\"obj\",\"stl\",\"usdz\"]},\"addons\":{\"type\":\"string\",\"options\":[\"HighPack\"]},\"bbox_condition\":{\"type\":\"string\",\"isArray\":true,\"itemType\":\"string\"},\"ta_pose\":{\"type\":\"boolean\"},\"use_original_alpha\":{\"type\":\"boolean\"},\"preview_render\":{\"type\":\"boolean\"},\"seed\":{\"type\":\"number\"}}",
         "",
@@ -68,7 +68,7 @@
         ""
       ],
       "wavespeed": {
-        "modelId": "hyper3d/rodin-v2/image-to-3d",
+        "modelId": "hyper3d/rodin-v2.5/image-to-3d",
         "apiPath": "",
         "category": "image-to-3d",
         "parameterValues": {

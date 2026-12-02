@@ -1,7 +1,7 @@
 [project]
 name = "wavespeed-comfyui"
 description = "Universal AI generation plugin for ComfyUI - Access 600+ models across 25+ categories (text-to-image, image-to-video, text-to-audio, etc.) through WaveSpeed AI API. One node, all modalities."
-version = "2.0.13"
+version = "2.0.14"
 license = {file = "LICENSE"}
 readme = "README.md"
 requires-python = ">=3.8"
@@ -12,7 +12,6 @@ authors = [
 dependencies = [
     "requests>=2.25.0",
     "pillow>=8.0.0",
-    "opencv-python>=4.5.0",
     "scipy>=1.7.0",
     "torchaudio>=0.10.0",
     "av>=8.0.0",

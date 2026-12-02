@@ -10,7 +10,6 @@ Users can:
 All in one place!
 """
 
-import cv2
 import json
 import io
 import os
@@ -189,28 +188,17 @@ def upload_tensor_to_wavespeed(tensor_data, force_type=None):
                 else:
                     frames = frames.astype(np.uint8)
 
-                # Create temporary video file
+                # Encode with ComfyUI's own video writer (PyAV, H.264); 4:2:0 needs even dimensions.
+                from fractions import Fraction
+                from comfy_api.input_impl import VideoFromComponents
+                from comfy_api.util import VideoComponents
+
+                height, width = frames.shape[1:3]
+                frames = frames[:, : height - height % 2, : width - width % 2, :3]
+                images = torch.from_numpy(np.ascontiguousarray(frames)).float() / 255.0
                 with tempfile.NamedTemporaryFile(suffix='.mp4', delete=False) as temp_video:
                     temp_path = temp_video.name
-
-                # Get video properties
-                height, width = frames.shape[1:3]
-                fps = 30  # default FPS
-
-                # Create video writer
-                fourcc = cv2.VideoWriter_fourcc(*'mp4v')
-                out = cv2.VideoWriter(temp_path, fourcc, fps, (width, height))
-
-                # Write frames
-                for frame in frames:
-                    # Convert RGB to BGR for OpenCV
-                    if frame.shape[-1] == 3:
-                        frame_bgr = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
-                    else:
-                        frame_bgr = frame
-                    out.write(frame_bgr)
-
-                out.release()
+                VideoFromComponents(VideoComponents(images=images, audio=None, frame_rate=Fraction(30))).save_to(temp_path)
 
                 # Read video file to buffer
                 with open(temp_path, 'rb') as f:
@@ -223,7 +211,7 @@ def upload_tensor_to_wavespeed(tensor_data, force_type=None):
                 content_type = 'video/mp4'
 
             except ImportError:
-                print("[WaveSpeed] OpenCV not available, treating video as image sequence")
+                print("[WaveSpeed] ComfyUI's video writer is not available, sending the first frame as an image")
                 # Fallback: save first frame as image
                 frame = frames[0] if len(frames) > 0 else frames
                 if frame.max() <= 1.0:

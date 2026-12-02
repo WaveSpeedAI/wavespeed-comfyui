@@ -14,11 +14,9 @@ import numpy as np
 from PIL import Image
 import tempfile
 import os
-import cv2
 from fractions import Fraction
 # Public import paths; the private modules they come from have moved between ComfyUI versions.
-from comfy_api.input_impl import VideoFromComponents
-from comfy_api.util import VideoComponents
+from comfy_api.input_impl import VideoFromFile
 from .wavespeed_api.utils import imageurl2tensor, safe_request
 
 
@@ -336,68 +334,23 @@ class WaveSpeedAIPreview:
 
     def _videourl2video(self, video_url):
         """
-        Convert video URL to ComfyUI VideoInput
+        Download a video URL and return it as a ComfyUI VIDEO.
 
-        Args:
-            video_url: Video URL string
-
-        Returns:
-            VideoFromComponents: ComfyUI video input
+        The file is handed to ComfyUI as it is (VideoFromFile), so the frame rate and the audio track of the
+        result are kept and nothing is decoded until a node needs the frames.
         """
         try:
-            # Download video to temporary file
             print(f"[WaveSpeed Preview] Downloading video from {video_url}")
-            response = safe_request("GET", video_url, stream=True, timeout=30)
+            response = safe_request("GET", video_url, stream=True, timeout=(15, 300))
             response.raise_for_status()
-
-            # Create temporary file
-            with tempfile.NamedTemporaryFile(suffix='.mp4', delete=False) as temp_file:
-                temp_path = temp_file.name
-                for chunk in response.iter_content(chunk_size=8192):
-                    temp_file.write(chunk)
-
-            # Read video with cv2
-            cap = cv2.VideoCapture(temp_path)
-            frames = []
-
-            while True:
-                ret, frame = cap.read()
-                if not ret:
-                    break
-                # Convert BGR to RGB
-                frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-                frames.append(frame_rgb)
-
-            cap.release()
-
-            # Clean up temporary file
-            try:
-                os.unlink(temp_path)
-            except:
-                pass
-
-            if not frames:
-                print("[WaveSpeed Preview] No frames extracted from video")
+            data = io.BytesIO()
+            for chunk in response.iter_content(chunk_size=1 << 16):
+                data.write(chunk)
+            if data.tell() == 0:
+                print("[WaveSpeed Preview] The video download was empty")
                 return None
-
-            print(f"[WaveSpeed Preview] Extracted {len(frames)} frames from video")
-
-            # Convert to tensor: (frames, height, width, channels)
-            frames_array = np.array(frames, dtype=np.float32) / 255.0
-            print(f"[WaveSpeed Preview] frames_array shape: {frames_array.shape}")
-            print(f"[WaveSpeed Preview] frames_array dtype: {frames_array.dtype}")
-            
-            frames_tensor = torch.from_numpy(frames_array)
-            print(f"[WaveSpeed Preview] frames_tensor shape: {frames_tensor.shape}")
-            print(f"[WaveSpeed Preview] frames_tensor dtype: {frames_tensor.dtype}")
-            
-            components = VideoComponents(
-                images=frames_tensor,
-                audio=None,
-                frame_rate=Fraction(30)
-            )
-            return VideoFromComponents(components)
-
+            data.seek(0)
+            return VideoFromFile(data)
         except Exception as e:
             print(f"[WaveSpeed Preview] Failed to convert video URL to video input: {e}")
             return None

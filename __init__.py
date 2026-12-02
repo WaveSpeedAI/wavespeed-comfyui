@@ -4,7 +4,6 @@ import sys
 
 # --- Report missing dependencies (installed from requirements.txt by ComfyUI-Manager / comfy-cli) ---
 _REQUIRED_PACKAGES = {
-    "cv2": "opencv-python",
     "scipy": "scipy",
     "av": "av",
     "pydantic": "pydantic",

@@ -602,6 +602,12 @@ Our support team is ready to assist you with any questions or issues.
 
 ## 📊 Changelog
 
+### v2.0.14
+- No OpenCV dependency any more (it often clashed with other node packs): video uses ComfyUI's own video classes
+- Video results keep their real frame rate and their audio track (they were forced to 30 fps without sound)
+- Switching model keeps the prompt you already wrote
+- Example workflows updated to models that are in the catalog
+
 ### v2.0.13
 - A new Predictor node starts on a default image model; four workflows ship in ComfyUI's Templates panel
 - Without an API key the node says where to get one and where to paste it, and it loads its models as soon as the key is saved

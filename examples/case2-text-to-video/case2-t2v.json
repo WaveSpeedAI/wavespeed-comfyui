@@ -33,7 +33,7 @@
       },
       "widgets_values": [
         "",
-        "/api/v3/wavespeed-ai/minimax-h3/text-to-video",
+        "/api/v3/alibaba/wan-2.6/text-to-video",
         "{\"prompt\": \"A cinematic cyberpunk city at night in the rain.\\nA mysterious messenger walks slowly through neon-lit streets.\\nCamera slowly pushes forward, rain falling in slow motion,\\nneon reflections on wet ground, dramatic cinematic lighting,\\nrealistic motion, movie-quality visuals\", \"aspect_ratio\": \"16:9\", \"resolution\": \"768p\", \"duration\": 5, \"seed\": -1}",
         "{\"prompt\": {\"type\": \"string\"}, \"aspect_ratio\": {\"type\": \"string\", \"options\": [\"16:9\", \"9:16\", \"1:1\", \"4:3\", \"3:4\", \"21:9\", \"9:21\"]}, \"resolution\": {\"type\": \"string\", \"options\": [\"480p\", \"540p\", \"768p\", \"1080p\"]}, \"duration\": {\"type\": \"number\", \"options\": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}, \"seed\": {\"type\": \"number\"}}",
         "",
